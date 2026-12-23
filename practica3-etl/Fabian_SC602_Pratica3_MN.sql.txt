@@ -1,0 +1,62 @@
+-- ============================================================================
+-- SC-602 Data Warehouse y Bases de Datos Multidimensionales - Práctica 03
+-- Estudiante: Fabian Bustamante
+-- Objetivo: Transformar las transacciones de interés desde la base de datos
+--           relacional (G4TX) hacia la tabla de hechos Recursos_H de la base
+--           multidimensional (G4DW), transformando SOLAMENTE los datos de
+--           idRecursos, cantidad, monto y tipoRecurso (según el modelo adjunto).
+--
+--   idRecursos_H : id del recurso en el origen relacional
+--                  (ID_TRABAJADOR / ID_MAQUINARIA / ID_HERRAMIENTA / ID_PRODUCTO)
+--   cantidad     : unidades o días de uso del recurso en la transacción
+--   monto        : cantidad * costo/cobro diario correspondiente
+--   tipoRecurso  : clasifica la fila (Trabajador, Maquinaria, Herramienta, Producto)
+-- ============================================================================
+
+USE G4DW;
+
+INSERT INTO Recursos_H (idRecursos_H, cantidad, monto, tipoRecurso)
+
+-- Trabajador: cantidad = días trabajados; monto = días * cobro diario del puesto
+SELECT
+    tp.ID_TRABAJADOR AS idRecursos_H,
+    DATEDIFF(tp.FECHA_FINAL, tp.FECHA_INICIO) AS cantidad,
+    DATEDIFF(tp.FECHA_FINAL, tp.FECHA_INICIO) * p.MONTO_COBRO_DIARIO AS monto,
+    'Trabajador' AS tipoRecurso
+FROM G4TX.TRABAJADOR_PROYECTO_TB tp
+JOIN G4TX.TRABAJADOR_TB t ON tp.ID_TRABAJADOR = t.ID_TRABAJADOR
+JOIN G4TX.PUESTO_TB p ON t.ID_PUESTO = p.ID_PUESTO
+
+UNION ALL
+
+-- Maquinaria: monto = cantidad * costo de uso diario del tipo de maquinaria
+SELECT
+    pm.ID_MAQUINARIA,
+    pm.CANTIDAD,
+    pm.CANTIDAD * tm.COSTO_USO_DIARIO,
+    'Maquinaria'
+FROM G4TX.PROYECTO_MAQUINARIA_TB pm
+JOIN G4TX.MAQUINARIA_TB m ON pm.ID_MAQUINARIA = m.ID_MAQUINARIA
+JOIN G4TX.TIPO_MAQUINARIA_TB tm ON m.ID_TIPO_MAQUINARIA = tm.ID_TIPO_MAQUINARIA
+
+UNION ALL
+
+-- Herramienta: monto = cantidad * costo de uso diario de la herramienta
+SELECT
+    ph.ID_HERRAMIENTA,
+    ph.CANTIDAD,
+    ph.CANTIDAD * h.COSTO_USO_DIARIO,
+    'Herramienta'
+FROM G4TX.PROYECTO_HERRAMIENTA_TB ph
+JOIN G4TX.HERRAMIENTA_TB h ON ph.ID_HERRAMIENTA = h.ID_HERRAMIENTA
+
+UNION ALL
+
+-- Producto: monto = cantidad * costo de uso diario del producto
+SELECT
+    pp.PRODUCTO_TB_ID_PRODUCTO,
+    pp.CANTIDAD,
+    pp.CANTIDAD * pr.COSTO_USO_DIARIO,
+    'Producto'
+FROM G4TX.PROYECTO_PRODUCTO_TB pp
+JOIN G4TX.PRODUCTO_TB pr ON pp.PRODUCTO_TB_ID_PRODUCTO = pr.ID_PRODUCTO;

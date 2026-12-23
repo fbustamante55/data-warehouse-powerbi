@@ -1,0 +1,9 @@
+INSERT INTO Citas_H (idCita_H, montoCita)
+SELECT 
+    C.IdCita,
+    COALESCE(F.montoFactura, 0) AS montoCita
+FROM CITAS C
+LEFT JOIN Factura_Productos FP ON C.IDPFACTURA = FP.Id_Factura_Productos
+LEFT JOIN Factura F ON FP.IDFACTURA = F.IdFactura
+WHERE C.IdCita IS NOT NULL
+ORDER BY C.IdCita;
