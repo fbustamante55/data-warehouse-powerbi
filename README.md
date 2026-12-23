@@ -1,10 +1,23 @@
-# Data Warehouse y Power BI
+# Data warehouse y Power BI
 
-Prácticas de curso de modelado dimensional, ETL en SQL y visualización.
+Prácticas de curso que van del modelo de base de datos al reporte: modelado, consultas, ETL y visualización.
 
-- **`practica1`** y **`practica2`:** modelos en MySQL Workbench y consultas SQL.
-- **`practica3-etl`:** modelo transaccional (`G4TX.mwb`), data warehouse (`G4DW.mwb`) y scripts de ETL en `QUERYS`. `00_script_completo.sql` los reúne.
-- **`practica4`:** modelo de base de datos de una veterinaria.
-- **`practica5-powerbi`:** reporte de Power BI sobre sentimiento en un call center.
+## Tecnologías
+MySQL, MySQL Workbench, SQL y Power BI.
 
-Los datos de `practica5-powerbi` son un dataset de terceros; el autor que figura en el archivo es Seemanto Saha.
+## Prácticas
+
+| Carpeta | Contenido |
+|---|---|
+| `practica1`, `practica2` | Modelos en MySQL Workbench y consultas SQL |
+| `practica3-etl` | ETL en SQL de una base transaccional a un data warehouse, sobre una empresa constructora |
+| `practica4` | Modelo de base de datos de una veterinaria |
+| `practica5-powerbi` | Reporte de Power BI sobre sentimiento en un call center |
+
+## Cómo verlas
+- **Modelos (`.mwb`):** abrirlos con MySQL Workbench.
+- **ETL:** ejecutar `practica3-etl/QUERYS/00_script_completo.sql`, que reúne los demás scripts de la carpeta.
+- **Reporte (`.pbix`):** abrirlo con Power BI Desktop.
+
+## Alcance
+El ETL se ejecuta a mano con scripts SQL; no hay una carga programada. Los datos de `practica5-powerbi` son de terceros: el autor que figura en el archivo es Seemanto Saha.
